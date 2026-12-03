@@ -99,6 +99,8 @@ import Popular from "./Popular.js";
 export type * from "./Popular.js";
 import PostApprovals from "./PostApprovals.js";
 export type * from "./PostApprovals.js";
+import PostDeletions from "./PostDeletions.js";
+export type * from "./PostDeletions.js";
 import PostDisapprovals from "./PostDisapprovals.js";
 export type * from "./PostDisapprovals.js";
 import PostEvents from "./PostEvents.js";
@@ -210,6 +212,7 @@ export interface Modules<PF extends PostFormatOptions = NoV1Options> {
     poolVersions: PoolVersions;
     popular: Popular<PF>;
     postApprovals: PostApprovals;
+    postDeletions: PostDeletions;
     postDisapprovals: PostDisapprovals;
     postEvents: PostEvents;
     postFlags: PostFlags;
@@ -300,6 +303,7 @@ export function apply<PF extends PostFormatOptions = NoV1Options>(e621: E621<PF>
         pools: new Pools(baseE621, client),
         popular: new Popular(e621, client, defaultPostFormat),
         postApprovals: new PostApprovals(baseE621, client),
+        postDeletions: new PostDeletions(baseE621, client),
         postDisapprovals: new PostDisapprovals(baseE621, client),
         postEvents: new PostEvents(baseE621, client),
         postFlags: new PostFlags(baseE621, client),

@@ -36,6 +36,7 @@ export { default as Pool } from "./Pool.js";
 export { default as PoolVersion } from "./PoolVersion.js";
 export { default as Post } from "./Post.js";
 export { default as PostApproval } from "./PostApproval.js";
+export { default as PostDeletion } from "./PostDeletion.js";
 export { default as PostDisapproval } from "./PostDisapproval.js";
 export { default as PostEvent } from "./PostEvent.js";
 export { default as PostFlag } from "./PostFlag.js";

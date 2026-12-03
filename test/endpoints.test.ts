@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, it } from "node:test";
 
 import E621 from "../dist/lib/index.js";
-import { Artist, ModAction, PostVersion, SavedSearch, TagSubscription, UploadURLRule } from "../dist/lib/models/index.js";
+import { Artist, ModAction, PostDeletion, PostVersion, SavedSearch, TagSubscription, UploadURLRule } from "../dist/lib/models/index.js";
 
 type Handler = (request: Request) => Response;
 let routes: Array<[method: string, path: string, handler: Handler]>;
@@ -182,5 +182,26 @@ describe("upload url rules", () => {
         assert.equal(url, "https://example.com/a");
         assert.equal(result.match, true);
         assert.equal(result.suggested_url, "https://example.com/b");
+    });
+});
+
+describe("post deletions", () => {
+    it("search returns PostDeletion instances", async () => {
+        const e621 = new E621();
+        let undeleted: string | null = null;
+        routes.push(["GET", "/post_deletions.json", (request) => {
+            undeleted = new URL(request.url).searchParams.get("search[is_undeleted]");
+            return json([{ id: 1, post_id: 2, deleter_id: 3, reason: "a", is_undeleted: false }]);
+        }]);
+        const deletions = await e621.postDeletions.search({ is_undeleted: "false" });
+        assert.equal(undeleted, "false");
+        assert.equal(deletions.length, 1);
+        assert.ok(deletions[0] instanceof PostDeletion);
+    });
+
+    it("get returns null on 404", async () => {
+        const e621 = new E621();
+        routes.push(["GET", "/post_deletions/1.json", () => json({ success: false, reason: "not found" }, 404)]);
+        assert.equal(await e621.postDeletions.get(1), null);
     });
 });

@@ -13,6 +13,7 @@ import {
     users_update,
 } from "e621-openapi/sdk";
 
+import CurrentUser from "../models/CurrentUser.js";
 import FullCurrentUser from "../models/FullCurrentUser.js";
 import FullUser from "../models/FullUser.js";
 import User from "../models/User.js";
@@ -88,13 +89,13 @@ export default class Users extends Base {
     }
 
     @OperationID("users#index")
-    async search(options?: SearchUsersOptions): Promise<Array<FullCurrentUser | User>> {
+    async search(options?: SearchUsersOptions): Promise<Array<CurrentUser | User>> {
         return users_index({
             client: this.client,
             query: prefixKeys(options, "search", ["limit", "page"]),
         }).then((res) => {
             const data = this._handleResponse(res, 200, true);
-            return data.map(user => "blacklisted_tags" in user ? new FullCurrentUser(this.e621, user) : new User(this.e621, user));
+            return data.map(user => "blacklisted_tags" in user ? new CurrentUser(this.e621, user) : new User(this.e621, user));
         });
     }
 
