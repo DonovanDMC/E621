@@ -1,4 +1,5 @@
 import {
+    tags_autocomplete,
     tags_destroy,
     tags_update,
     tags_show,
@@ -7,6 +8,7 @@ import {
 } from "e621-openapi/sdk";
 
 import Tag from "../models/Tag.js";
+import TagAutocomplete from "../models/TagAutocomplete.js";
 import TagPreview from "../models/TagPreview.js";
 import { OperationID, prefixKeys, type TransformDataBodyToOptions, type TransformDataQueryToOptions } from "../util.js";
 
@@ -22,6 +24,15 @@ export interface SearchTagsOptions extends TransformDataQueryToOptions<TagsIndex
 /** @category Modules */
 export default class Tags extends Base {
     static readonly moduleKey = "tags" as const;
+    /** At most 10 results, matched by name prefix or alias. `name` must be at least 3 characters. */
+    @OperationID("tags#autocomplete")
+    async autocomplete(name: string): Promise<Array<TagAutocomplete>> {
+        return tags_autocomplete({
+            client: this.client,
+            query: { "search[name_matches]": name },
+        }).then(res => this._handleResponse(res, 200, true, TagAutocomplete));
+    }
+
     @OperationID("tags#destroy")
     async delete(id: number): Promise<null> {
         return tags_destroy({

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, it } from "node:test";
 
 import E621 from "../dist/lib/index.js";
-import { Artist, ModAction, PostDeletion, PostVersion, SavedSearch, TagSubscription, UploadURLRule } from "../dist/lib/models/index.js";
+import { Artist, ModAction, PostDeletion, PostVersion, SavedSearch, TagAutocomplete, TagSubscription, UploadURLRule } from "../dist/lib/models/index.js";
 
 type Handler = (request: Request) => Response;
 let routes: Array<[method: string, path: string, handler: Handler]>;
@@ -203,5 +203,20 @@ describe("post deletions", () => {
         const e621 = new E621();
         routes.push(["GET", "/post_deletions/1.json", () => json({ success: false, reason: "not found" }, 404)]);
         assert.equal(await e621.postDeletions.get(1), null);
+    });
+});
+
+describe("tags", () => {
+    it("autocomplete sends name_matches and returns TagAutocomplete instances", async () => {
+        const e621 = new E621();
+        let name: string | null = null;
+        routes.push(["GET", "/tags/autocomplete.json", (request) => {
+            name = new URL(request.url).searchParams.get("search[name_matches]");
+            return json([{ id: 1, name: "fox", post_count: 10, category: 5, antecedent_name: null }]);
+        }]);
+        const tags = await e621.tags.autocomplete("fox");
+        assert.equal(name, "fox");
+        assert.equal(tags.length, 1);
+        assert.ok(tags[0] instanceof TagAutocomplete);
     });
 });

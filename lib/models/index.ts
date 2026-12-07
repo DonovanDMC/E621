@@ -55,6 +55,7 @@ export { default as StaffWiki } from "./StaffWiki.js";
 export { default as StaffWikiVersion } from "./StaffWikiVersion.js";
 export { default as Tag } from "./Tag.js";
 export { default as TagAlias } from "./TagAlias.js";
+export { default as TagAutocomplete } from "./TagAutocomplete.js";
 export { default as TagCorrection } from "./TagCorrection.js";
 export { default as TagImplication } from "./TagImplication.js";
 export { default as TagPreview } from "./TagPreview.js";
