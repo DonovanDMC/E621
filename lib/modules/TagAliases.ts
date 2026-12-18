@@ -1,5 +1,6 @@
 import {
     tagAliases_approve,
+    tagAliasRequests_check,
     tagAliasRequests_create,
     tagAliases_update,
     tagAliases_show,
@@ -7,10 +8,10 @@ import {
     tagAliases_index,
     tagAliases_undo,
 } from "e621-openapi/sdk";
-import { type TagAliasesUpdateData, type TagAliasRequestsCreateData, type TagAliasesIndexData } from "e621-openapi/types";
+import { type TagAliasRequestsCheckResponses, type TagAliasesUpdateData, type TagAliasRequestsCreateData, type TagAliasesIndexData } from "e621-openapi/types";
 
 import TagAlias from "../models/TagAlias.js";
-import { OperationID, prefixKeys, type TransformDataBodyToOptions, type TransformDataQueryToOptions } from "../util.js";
+import { GetResponse, OperationID, prefixKeys, type TransformDataBodyToOptions, type TransformDataQueryToOptions } from "../util.js";
 
 import Base from "./Base.js";
 
@@ -20,6 +21,8 @@ export interface CreateTagAliasOptions extends TransformDataBodyToOptions<TagAli
 export interface UpdateTagAliasOptions extends TransformDataBodyToOptions<TagAliasesUpdateData> {}
 /** @category Modules/Types */
 export interface SearchTagAliasesOptions extends TransformDataQueryToOptions<TagAliasesIndexData> {}
+/** @category Modules/Types */
+export interface TagAliasRequestCheckResponse extends GetResponse<TagAliasRequestsCheckResponses, 200> {}
 
 /** @category Modules */
 export default class TagAliases extends Base {
@@ -30,6 +33,15 @@ export default class TagAliases extends Base {
             client: this.client,
             path: { id },
         }).then(res => this._handleResponse(res, 204, true));
+    }
+
+    /** Checks a request before it's made, without creating anything. */
+    @OperationID("tag_alias_requests#check")
+    async check(antecedentName: string, consequentName: string): Promise<TagAliasRequestCheckResponse> {
+        return tagAliasRequests_check({
+            client: this.client,
+            query: { antecedent_name: antecedentName, consequent_name: consequentName },
+        }).then(res => this._handleResponse(res, 200, true));
     }
 
     @OperationID("tag_alias_requests#create")

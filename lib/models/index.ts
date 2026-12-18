@@ -74,3 +74,4 @@ export { default as UserFeedback } from "./UserFeedback.js";
 export { default as UserNameChangeRequest } from "./UserNameChangeRequest.js";
 export { default as WikiPage } from "./WikiPage.js";
 export { default as WikiPageVersion } from "./WikiPageVersion.js";
+export { default as WrappedReport } from "./WrappedReport.js";

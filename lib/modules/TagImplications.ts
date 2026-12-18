@@ -1,5 +1,6 @@
 import {
     tagImplications_approve,
+    tagImplicationRequests_check,
     tagImplicationRequests_create,
     tagImplications_update,
     tagImplications_show,
@@ -7,10 +8,10 @@ import {
     tagImplications_index,
     tagImplications_undo,
 } from "e621-openapi/sdk";
-import { type TagImplicationsUpdateData, type TagImplicationRequestsCreateData, type TagImplicationsIndexData } from "e621-openapi/types";
+import { type TagImplicationRequestsCheckResponses, type TagImplicationsUpdateData, type TagImplicationRequestsCreateData, type TagImplicationsIndexData } from "e621-openapi/types";
 
 import TagImplication from "../models/TagImplication.js";
-import { OperationID, prefixKeys, type TransformDataBodyToOptions, type TransformDataQueryToOptions } from "../util.js";
+import { GetResponse, OperationID, prefixKeys, type TransformDataBodyToOptions, type TransformDataQueryToOptions } from "../util.js";
 
 import Base from "./Base.js";
 
@@ -20,6 +21,8 @@ export interface CreateTagImplicationOptions extends TransformDataBodyToOptions<
 export interface UpdateTagImplicationOptions extends TransformDataBodyToOptions<TagImplicationsUpdateData> {}
 /** @category Modules/Types */
 export interface SearchTagImplicationsOptions extends TransformDataQueryToOptions<TagImplicationsIndexData> {}
+/** @category Modules/Types */
+export interface TagImplicationRequestCheckResponse extends GetResponse<TagImplicationRequestsCheckResponses, 200> {}
 
 /** @category Modules */
 export default class TagImplications extends Base {
@@ -30,6 +33,15 @@ export default class TagImplications extends Base {
             client: this.client,
             path: { id },
         }).then(res => this._handleResponse(res, 204, true));
+    }
+
+    /** Checks a request before it's made, without creating anything. */
+    @OperationID("tag_implication_requests#check")
+    async check(antecedentName: string, consequentName: string): Promise<TagImplicationRequestCheckResponse> {
+        return tagImplicationRequests_check({
+            client: this.client,
+            query: { antecedent_name: antecedentName, consequent_name: consequentName },
+        }).then(res => this._handleResponse(res, 200, true));
     }
 
     @OperationID("tag_implication_requests#create")

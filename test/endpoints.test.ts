@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, it } from "node:test";
 
 import E621 from "../dist/lib/index.js";
-import { Artist, ModAction, PostDeletion, PostVersion, SavedSearch, TagAutocomplete, TagSubscription, UploadURLRule } from "../dist/lib/models/index.js";
+import { Artist, ModAction, PostDeletion, PostVersion, SavedSearch, TagAutocomplete, TagSubscription, UploadURLRule, WrappedReport } from "../dist/lib/models/index.js";
 
 type Handler = (request: Request) => Response;
 let routes: Array<[method: string, path: string, handler: Handler]>;
@@ -49,7 +49,7 @@ describe("response status codes", () => {
 
     it("redirecting endpoints return the location", async () => {
         const e621 = new E621();
-        routes.push(["POST", "/tag_alias_requests.json", () => new Response(null, { status: 302, headers: { Location: "https://e621.net/forum_topics/1" } })]);
+        routes.push(["POST", "/tag_alias_request.json", () => new Response(null, { status: 302, headers: { Location: "https://e621.net/forum_topics/1" } })]);
         assert.equal(await e621.tagAliases.create({ antecedent_name: "a", consequent_name: "b", reason: "c" } as never), "https://e621.net/forum_topics/1");
     });
 });
@@ -218,5 +218,48 @@ describe("tags", () => {
         assert.equal(name, "fox");
         assert.equal(tags.length, 1);
         assert.ok(tags[0] instanceof TagAutocomplete);
+    });
+});
+
+describe("dmails", () => {
+    it("bulkDelete sends the ids comma separated", async () => {
+        const e621 = new E621();
+        let sent: Request | null = null;
+        routes.push(["PUT", "/dmails/bulk_delete.json", (request) => {
+            sent = request;
+            return json({ deleted: 2 });
+        }]);
+        const result = await e621.dmails.bulkDelete([1, 2]);
+        assert.equal(result.deleted, 2);
+        assert.equal(new URLSearchParams(await sent!.text()).get("ids"), "1,2");
+    });
+});
+
+describe("tag alias requests", () => {
+    it("check sends both names", async () => {
+        const e621 = new E621();
+        let query: URLSearchParams | null = null;
+        routes.push(["GET", "/tag_alias_request/check.json", (request) => {
+            query = new URL(request.url).searchParams;
+            return json({ antecedent_name: "a", consequent_name: "b", antecedent: null, consequent: null, errors: [], warnings: [], related: [] });
+        }]);
+        const result = await e621.tagAliases.check("a", "b");
+        assert.equal(result.antecedent_name, "a");
+        assert.equal(query!.get("antecedent_name"), "a");
+        assert.equal(query!.get("consequent_name"), "b");
+    });
+});
+
+describe("wrapped reports", () => {
+    it("returns a WrappedReport when it's ready", async () => {
+        const e621 = new E621();
+        routes.push(["GET", "/wrapped/2025.json", () => json({ schema_version: 1, year: 2025, final: true })]);
+        assert.ok(await e621.wrappedReports.get(2025) instanceof WrappedReport);
+    });
+
+    it("returns the pending status while it's being built", async () => {
+        const e621 = new E621();
+        routes.push(["GET", "/wrapped/2025.json", () => json({ status: "pending", retry_after: 30 }, 202)]);
+        assert.deepEqual(await e621.wrappedReports.get(2025), { status: "pending", retry_after: 30 });
     });
 });

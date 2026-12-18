@@ -91,6 +91,8 @@ import WikiPages from "./WikiPages.js";
 export type * from "./WikiPages.js";
 import WikiPageVersions from "./WikiPageVersions.js";
 export type * from "./WikiPageVersions.js";
+import WrappedReports from "./WrappedReports.js";
+export type * from "./WrappedReports.js";
 import CommentVotes from "./CommentVotes.js";
 export type * from "./CommentVotes.js";
 import DText from "./DText.js";
@@ -260,6 +262,7 @@ export interface Modules<PF extends PostFormatOptions = NoV1Options> {
     users: Users;
     wikiPages: WikiPages;
     wikiPageVersions: WikiPageVersions;
+    wrappedReports: WrappedReports;
 }
 
 export function apply<PF extends PostFormatOptions = NoV1Options>(e621: E621<PF>, client: Client, defaultPostFormat: PF = {} as PF): void {
@@ -352,6 +355,7 @@ export function apply<PF extends PostFormatOptions = NoV1Options>(e621: E621<PF>
         userNameChangeRequests: new UserNameChangeRequests(baseE621, client),
         wikiPages: new WikiPages(baseE621, client),
         wikiPageVersions: new WikiPageVersions(baseE621, client),
+        wrappedReports: new WrappedReports(baseE621, client),
     };
 
     Object.assign(e621, modules);
